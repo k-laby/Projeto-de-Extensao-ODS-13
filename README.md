@@ -43,7 +43,7 @@ O relatório completo está em [`docs/`](docs/).
 
 | Base | Fonte | Uso |
 |---|---|---|
-| Emissões de gases (`gases_correta.csv`) | SEEG 14.0 – Observatório do Clima (dados por município) | Emissões de CO₂ por município, modal e ano |
+| Emissões de gases (`gases_correta.csv`) | SEEG 14.0 – Observatório do Clima (dados por município) | Emissões de CO₂ por município, modal e ano | # Base de dados já tratada
 | População (`ibge_pop.rds`) | Pacote [brpop](https://github.com/rfsaldanha/brpop), que reúne dados populacionais do IBGE | Cálculo da emissão por habitante |
 
 **Recorte aplicado às emissões:** setor Energia; categoria Transportes; atividade Transporte de passageiros; tipo Emissão; gás CO₂ (t); municípios de código IBGE 3513801 (Diadema) e 3548708 (São Bernardo do Campo); modais Automóveis, Ônibus e Motocicletas; período 2007–2025. Da base original (378.573 registros) restam 10 registros, que geram 114 linhas após o tratamento (2 municípios × 3 modais × 19 anos).
