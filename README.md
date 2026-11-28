@@ -74,7 +74,7 @@ O relatório completo está em [`docs/`](docs/).
 
 ## Como reproduzir a análise
 
-1. Baixe `gases_correta.csv` em https://drive.google.com/drive/folders/1bomxHt0JxT2A8JD7S2MixFFwDacoo5le?usp=sharing
+1. Baixe `gases_correta.csv` em https://drive.google.com/drive/folders/1QAKwiAje31HLIupJ3OcoES4_Obi7cd0Y?usp=sharing
    e `ibge_pop.rds` no repositório do [brpop](https://github.com/rfsaldanha/brpop).
 3. Abra o notebook no Google Colab e envie os dois arquivos para a pasta `/content`.
 4. Execute as células em ordem. A biblioteca `pyreadr` é instalada na própria Parte II (`!pip -q install pyreadr`).
