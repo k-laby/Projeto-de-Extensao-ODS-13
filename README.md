@@ -76,7 +76,7 @@ Sugestão de organização:
 
 ## Como reproduzir a análise
 
-1. Baixe `gases_correta.csv` na pasta *Dados por município – SEEG 14.0* do Observatório do Clima e `ibge_pop.rds` no repositório do [brpop](https://github.com/rfsaldanha/brpop).
+1. Baixe `gases_correta.csv` na pasta *Dados por município – SEEG 14.0* do Observatório do Clima e `ibge_pop.rds` no repositório do [brpop](https://github.com/rfsaldanha/brpop), arquivo original, ou o csv editado em https://drive.google.com/file/d/138njZGewNXg4931yP1T-_j_lNtboOo9V/view?usp=drive_link
 2. Abra o notebook no Google Colab e envie os dois arquivos para a pasta `/content`.
 3. Execute as células em ordem. A biblioteca `pyreadr` é instalada na própria Parte II (`!pip -q install pyreadr`).
 
@@ -278,35 +278,34 @@ A aba **VISUALIZAÇÕES** foi desenvolvida com JFreeChart 1.5.6 e reúne cinco g
 4. Média das emissões totais por município.
 5. Média das emissões por habitante por município.
 
-> [Detalhar a implementação (classe `PainelVisualizacoes`, consultas utilizadas por gráfico) depois de conferir o código-fonte.]
-
 ### Exportação de resultados
 
-O botão de exportação grava em CSV os resultados que estão na tabela. [Confirmar no código: nome e local do arquivo gerado, separador e codificação.]
+O botão de exportação grava em CSV os resultados que estão na tabela.
 
 ### Observações e limitações da aplicação Java
 
 - A aplicação é de **leitura**: não inclui, altera nem exclui registros.
 - O acesso depende de o MySQL estar em execução e de o banco `projeto_ods13` existir.
 - As credenciais estão no código-fonte (`BancoDados.java`) e correspondem ao ambiente de desenvolvimento.
-- [Confirmar: tipo de build do projeto NetBeans, versão do JDK e dependências exatas do JFreeChart.]
 
 ## Limitações
 
-- A população vem do pacote brpop, que combina censos, a Contagem de 2007 e estimativas anuais. Há mudança de base em anos de Censo (quedas em 2010 e 2022) e valores idênticos em 2022 e 2023, o que afeta o indicador por habitante. Os valores ainda não foram conferidos diretamente nas tabelas do IBGE.
+- A população vem do pacote brpop, que combina censos, a Contagem de 2007 e estimativas anuais. Há mudança de base em anos de Censo (quedas em 2010 e 2022) e valores idênticos em 2022 e 2023, o que afeta o indicador por habitante.
 - A análise cobre apenas dois municípios, três modais e CO₂ (sem CO₂e).
 - Os modais incluem veículos particulares: os resultados referem-se ao transporte rodoviário de passageiros, e não apenas ao transporte público.
-- A regressão linear simples tem baixo poder explicativo na maior parte das séries e não estabelece causalidade.
 
 ## Equipe
 
-| Nome | RA | Responsabilidade |
-|---|---|---|
-| [Nome] | [RA] | [ex.: Estatística / ETL] |
-| [Nome] | [RA] | [ex.: Banco de dados] |
-| [Nome] | [RA] | [ex.: Java] |
+| Nome | RA |
+|---|---|
+| Bianca Gonçalves Batista | 1260922513013 |
+| Fernanda Ruiz Silva | 1260922513010 |
+| Julia Barros Freitas | 1260922421045 |
+| Kaique Silva Gonçalves | 1260922511019 |
+| Livia Mariano Teixeira | 1260922511027 |
+| Sabrina Pereira de Oliveira | 1260922513028 |
 
-[Curso] – [Instituição] – [Semestre/ano]
+Informática para Negócios – Fatec Adib Moisés Dib – 4º Semestre de 2026
 
 ## Referências
 
@@ -315,7 +314,3 @@ O botão de exportação grava em CSV os resultados que estão na tabela. [Confi
 - INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA (IBGE). **Estatísticas sociais: população**. Disponível em: <https://www.ibge.gov.br/estatisticas/sociais/populacao.html>.
 - ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). **Transformando nosso mundo**: a Agenda 2030 para o Desenvolvimento Sustentável. 2015.
 - MORETTIN, Pedro A.; BUSSAB, Wilton O. **Estatística básica**. 9. ed. São Paulo: Saraiva, 2017.
-
-## Licença
-
-[Defina a licença do código, por exemplo MIT. Verifique também os termos de uso dos dados do SEEG e do brpop antes de redistribuir arquivos.]
