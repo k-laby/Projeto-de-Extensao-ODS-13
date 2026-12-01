@@ -120,9 +120,177 @@ mysql -u <usuario> -p --default-character-set=utf8mb4 < sql/projeto_ods13_mysql.
 
 > O script executa `DROP DATABASE IF EXISTS projeto_ods13`, o que apaga um banco existente com esse nome. Ao final do arquivo há consultas de validação comentadas; por exemplo, a média anual de emissão total deve ser 138.967,74 t para Diadema e 352.210,01 t para São Bernardo do Campo.
 
-## Parte em Java
 
-*Em desenvolvimento.* Esta parte integra o banco MySQL a uma aplicação Java. Descreva aqui, quando estiver pronta: como compilar, como configurar a conexão e o que a aplicação faz.
+## Aplicação Java (Data Explorer)
+
+A aplicação Java conecta-se ao banco `projeto_ods13` e permite **explorar os dados por consultas SQL** e **visualizá-los em gráficos**, por meio de uma interface gráfica em Swing.
+
+> **Importante:** a implementação atual é um explorador de dados **somente leitura**. Não há botões nem comandos para incluir, alterar ou excluir registros. Embora um dos pacotes se chame `CRUD`, a aplicação **não** executa `INSERT`, `UPDATE` ou `DELETE`.
+
+### Tecnologias
+
+| Tecnologia | Uso |
+|---|---|
+| Java | Linguagem da aplicação |
+| Apache NetBeans | Ambiente de desenvolvimento |
+| Swing | Interface gráfica |
+| JDBC – MySQL Connector/J | Conexão com o banco |
+| JFreeChart 1.5.6 | Gráficos da aba VISUALIZAÇÕES |
+| MySQL 8.x (via XAMPP) | Banco de dados |
+
+### Estrutura do projeto Java
+
+| Classe | Pacote | Responsabilidade |
+|---|---|---|
+| `Principal.java` | `CRUD` | Classe principal (herda de `JFrame`). Monta a interface, abre a conexão, carrega a view `vw_df_final`, executa as consultas digitadas e exporta os resultados em CSV |
+| `BancoDados.java` | `BancoDados` | Comunicação com o MySQL: carrega o driver, abre e fecha a conexão, valida e executa consultas e monta os modelos de tabela |
+| `Emissao.java` | `CRUD` | Representa uma linha da view `vw_df_final` (atributos e métodos *get* e *set*) |
+| `PainelVisualizacoes.java` | [confirmar] | Painel com os gráficos em JFreeChart (veja [Gráficos](#gráficos-e-visualizações)) |
+
+**Como as classes se comunicam**
+
+- `Principal` cria um objeto `BancoDados` e o usa para conectar e consultar.
+- `BancoDados.SelectDados()` lê a view `vw_df_final` e converte cada linha em um objeto `Emissao`.
+- `BancoDados.ConsultaLivre()` executa uma consulta de leitura digitada pelo usuário e monta, dinamicamente, as colunas e linhas exibidas na `JTable`.
+- `BancoDados.ConsultaPermitida()` verifica a consulta antes da execução: aceita apenas consultas iniciadas por `SELECT` ou `WITH`, e bloqueia comandos múltiplos e certas operações de gravação em arquivo.
+- O método `ConectarBancoDados()` usa o driver `com.mysql.cj.jdbc.Driver`, com tentativa alternativa para `com.mysql.jdbc.Driver`.
+
+**Atributos de `Emissao`:** `ibge`, `cidade`, `modal`, `ano`, `co2_t`, `populacao` e `co2PorHabitante`.
+
+### Funcionamento da aplicação
+
+```mermaid
+flowchart LR
+    X[MySQL no XAMPP] --> B["BancoDados: conexão JDBC com projeto_ods13"]
+    P["Principal: interface Swing"] --> B
+    B --> V["View vw_df_final"]
+    V --> T["JTable: Data Explorer"]
+    P --> Q["Consulta SELECT digitada"]
+    Q --> B
+    T --> C["Exportar CSV"]
+    P --> G["Aba VISUALIZAÇÕES: gráficos"]
+```
+
+1. O usuário inicia o MySQL pelo XAMPP.
+2. O usuário abre o projeto no NetBeans e executa a aplicação (o método `main()` de `Principal` inicia a interface com `EventQueue.invokeLater()`).
+3. `Principal` instancia `BancoDados` e estabelece a conexão JDBC com `projeto_ods13`.
+4. A aplicação carrega a view `vw_df_final` e exibe os registros na tela **Data Explorer**. A consulta inicial é:
+
+   ```sql
+   SELECT IBGE, Cidade, Modal, Ano, CO2_t, Populacao, CO2_por_habitante
+   FROM vw_df_final
+   ORDER BY Cidade, Modal, Ano;
+   ```
+
+5. O usuário pode digitar outras consultas `SELECT`, ordenar os resultados pelas colunas, limpar o campo e os resultados e exportar o que está na tela para CSV.
+
+### Configuração do ambiente
+
+**Requisitos**
+
+- [Apache NetBeans](https://netbeans.apache.org/) com JDK compatível com o projeto [confirmar a versão do JDK].
+- [XAMPP](https://www.apachefriends.org/) com o módulo **MySQL** (o phpMyAdmin **não** é necessário).
+- Biblioteca **MySQL Connector/J** adicionada ao projeto.
+- Biblioteca **JFreeChart 1.5.6** adicionada ao projeto.
+
+**1. Iniciar o MySQL**
+
+Abra o painel de controle do XAMPP e clique em **Start** no módulo **MySQL**. Mantenha-o em execução enquanto usar a aplicação.
+
+**2. Preparar o banco**
+
+Execute o script [`sql/projeto_ods13_mysql.sql`](sql/projeto_ods13_mysql.sql), que cria as tabelas e as views e carrega os 114 registros (veja [Banco de dados MySQL](#banco-de-dados-mysql)). Em um terminal, na pasta `bin` do MySQL do XAMPP (por padrão, `C:\xampp\mysql\bin` no Windows):
+
+```bash
+mysql -u root -p --default-character-set=utf8mb4 < caminho/para/projeto_ods13_mysql.sql
+```
+
+Se a senha do `root` estiver vazia, pressione Enter quando ela for solicitada.
+
+> **Atenção:** o script começa com `DROP DATABASE IF EXISTS projeto_ods13`, que **apaga** o banco anterior com esse nome antes de recriá-lo. Execute-o somente se estiver ciente dessa substituição.
+
+> Versões recentes do XAMPP costumam trazer o MariaDB no lugar do MySQL. Confira a versão do servidor com `SELECT VERSION();` e, se o script apresentar erro, verifique a compatibilidade.
+
+### Configuração da conexão JDBC
+
+A conexão está definida na classe `BancoDados.java`. Os parâmetros atuais são:
+
+```java
+String serverName = "localhost:3306";
+String mydatabase = "projeto_ods13";
+
+String url = "jdbc:mysql://" + serverName + "/" + mydatabase
+        + "?useUnicode=true&characterEncoding=UTF-8";
+
+String username = "root";
+String password = "";
+```
+
+| Parâmetro | Valor atual |
+|---|---|
+| Servidor | `localhost` |
+| Porta | `3306` |
+| Banco | `projeto_ods13` |
+| Usuário | `root` |
+| Senha | vazia |
+
+> **Segurança:** o usuário `root` com senha vazia corresponde apenas à configuração do XAMPP no ambiente de desenvolvimento. Não use essa configuração em outros ambientes. Se o seu MySQL tiver senha ou outra porta, altere esses valores em `BancoDados.java`.
+
+### Como compilar e executar
+
+O tipo de build do projeto (Ant ou outro) ainda não foi verificado. Por isso, o procedimento abaixo usa a interface do NetBeans e não traz comandos de terminal para compilar.
+
+1. No NetBeans, abra **File → Open Project** e selecione a pasta do projeto em `java/`.
+2. Clique com o botão direito no projeto e abra **Properties → Libraries**. Confira se o **MySQL Connector/J** e o **JFreeChart 1.5.6** estão listados. Se faltar algum, use **Add JAR/Folder** (ou **Add Library**) para incluí-lo.
+3. Abra `BancoDados.java` e confira se os parâmetros de conexão correspondem ao seu ambiente.
+4. Garanta que o MySQL está iniciado no XAMPP e que o banco foi criado com o script.
+5. Clique com o botão direito no projeto e escolha **Clean and Build** para compilar.
+6. Execute com **Run** (botão ▶ ou tecla F6). A classe principal é `Principal`, do pacote `CRUD`.
+
+### Erros comuns
+
+| Mensagem ou sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `Communications link failure` ou conexão recusada | MySQL não está iniciado, ou a porta é diferente de 3306 | Inicie o MySQL no XAMPP e confira `serverName` |
+| `Unknown database 'projeto_ods13'` | O script SQL ainda não foi executado | Execute `projeto_ods13_mysql.sql` |
+| `Access denied for user 'root'@'localhost'` | Usuário ou senha diferentes dos configurados | Ajuste `username` e `password` em `BancoDados.java` |
+| `ClassNotFoundException: com.mysql.cj.jdbc.Driver` | Connector/J não foi adicionado ao projeto | Adicione o JAR em **Properties → Libraries** |
+| Erro ao abrir a aba de gráficos (classes `org.jfree...` não encontradas) | JFreeChart não foi adicionado ao projeto | Adicione a biblioteca JFreeChart 1.5.6 |
+| Consulta recusada | A consulta não começa com `SELECT` ou `WITH`, ou tem comandos múltiplos | Digite uma única consulta de leitura |
+
+### Funcionalidades disponíveis
+
+- Carregamento automático da view `vw_df_final` ao abrir a aplicação.
+- Digitação e execução de consultas SQL de leitura (`SELECT` e `WITH`).
+- Exibição dos resultados em uma tabela (`JTable`).
+- Ordenação dos resultados pelas colunas.
+- Limpeza do campo SQL e dos resultados.
+- Exportação dos resultados exibidos para CSV.
+- Aba **VISUALIZAÇÕES** com gráficos.
+
+### Gráficos e visualizações
+
+A aba **VISUALIZAÇÕES** foi desenvolvida com JFreeChart 1.5.6 e reúne cinco gráficos:
+
+1. Evolução das emissões totais de CO₂, por município, com linhas de tendência linear.
+2. Evolução das emissões de CO₂ por habitante, por município, com linhas de tendência linear.
+3. Média das emissões por município e modalidade de transporte.
+4. Média das emissões totais por município.
+5. Média das emissões por habitante por município.
+
+> [Detalhar a implementação (classe `PainelVisualizacoes`, consultas utilizadas por gráfico) depois de conferir o código-fonte.]
+
+### Exportação de resultados
+
+O botão de exportação grava em CSV os resultados que estão na tabela. [Confirmar no código: nome e local do arquivo gerado, separador e codificação.]
+
+### Observações e limitações da aplicação Java
+
+- A aplicação é de **leitura**: não inclui, altera nem exclui registros.
+- O acesso depende de o MySQL estar em execução e de o banco `projeto_ods13` existir.
+- As credenciais estão no código-fonte (`BancoDados.java`) e correspondem ao ambiente de desenvolvimento.
+- [Confirmar: tipo de build do projeto NetBeans, versão do JDK e dependências exatas do JFreeChart.]
+
 
 ## Limitações
 
