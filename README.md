@@ -12,7 +12,7 @@ Projeto de extensão multidisciplinar do 4º semestre, alinhado ao **ODS 13 – 
 - [Como reproduzir a análise](#como-reproduzir-a-análise)
 - [Pipeline de dados (ETL)](#pipeline-de-dados-etl)
 - [Banco de dados MySQL](#banco-de-dados-mysql)
-- [Parte em Java](#Aplicação Java (Data Explorer))
+- [Parte em Java](#Aplicação Java (Data Explorer)
 - [Limitações](#limitações)
 - [Equipe](#equipe)
 - [Referências](#referências)
