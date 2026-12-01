@@ -1,6 +1,6 @@
 # Emissões de CO₂ do transporte rodoviário em Diadema e São Bernardo do Campo (2007–2025)
 
-Projeto de extensão multidisciplinar do 4º semestre, alinhado ao **ODS 13 – Ação contra a Mudança Global do Clima**. O trabalho compara as emissões de CO₂ de automóveis, ônibus e motocicletas em dois municípios do ABC paulista, combinando ETL em Python, análise estatística, modelagem em banco de dados MySQL e integração com Java.
+Projeto de extensão multidisciplinar do 4º semestre, alinhado ao **ODS 13 – Ação contra a Mudança Global do Clima**. O trabalho compara as emissões de CO₂ de automóveis, ônibus e motocicletas em dois municípios do ABC paulista, combinando ETL em Python, análise estatística, modelagem em banco de dados MySQL e uma aplicação Java de consulta e visualização dos dados.
 
 > **Pergunta de pesquisa:** qual município emite mais CO₂ no transporte rodoviário de passageiros (automóveis, ônibus e motocicletas) e essa diferença decorre apenas do número de habitantes?
 
@@ -12,7 +12,7 @@ Projeto de extensão multidisciplinar do 4º semestre, alinhado ao **ODS 13 – 
 - [Como reproduzir a análise](#como-reproduzir-a-análise)
 - [Pipeline de dados (ETL)](#pipeline-de-dados-etl)
 - [Banco de dados MySQL](#banco-de-dados-mysql)
-- [Aplicação Java (Data Explorer](#Aplicação Java (Data Explorer)
+- [Aplicação Java (Data Explorer)](#aplicação-java-data-explorer)
 - [Limitações](#limitações)
 - [Equipe](#equipe)
 - [Referências](#referências)
@@ -43,7 +43,7 @@ O relatório completo está em [`docs/`](docs/).
 
 | Base | Fonte | Uso |
 |---|---|---|
-| Emissões de gases (`gases_correta.csv`) | SEEG 14.0 – Observatório do Clima (dados por município) | Emissões de CO₂ por município, modal e ano | # Base de dados já tratada
+| Emissões de gases (`gases_correta.csv`) | SEEG 14.0 – Observatório do Clima (dados por município) | Emissões de CO₂ por município, modal e ano |
 | População (`ibge_pop.rds`) | Pacote [brpop](https://github.com/rfsaldanha/brpop), que reúne dados populacionais do IBGE | Cálculo da emissão por habitante |
 
 **Recorte aplicado às emissões:** setor Energia; categoria Transportes; atividade Transporte de passageiros; tipo Emissão; gás CO₂ (t); municípios de código IBGE 3513801 (Diadema) e 3548708 (São Bernardo do Campo); modais Automóveis, Ônibus e Motocicletas; período 2007–2025. Da base original (378.573 registros) restam 10 registros, que geram 114 linhas após o tratamento (2 municípios × 3 modais × 19 anos).
@@ -51,6 +51,8 @@ O relatório completo está em [`docs/`](docs/).
 > A análise considera apenas CO₂ (sem conversão para CO₂e). Os arquivos brutos são grandes e não ficam versionados neste repositório; veja [Como reproduzir a análise](#como-reproduzir-a-análise).
 
 ## Estrutura do repositório
+
+Sugestão de organização:
 
 ```
 .
@@ -69,15 +71,14 @@ O relatório completo está em [`docs/`](docs/).
 │   └── projeto_ods13_mysql.sql             # criação, carga, views e consultas de validação
 ├── docs/
 │   └── Artigo_Estatistica_ODS13_Diadema_SBC.pdf
-└── java/                                   # integração com o banco (em desenvolvimento)
+└── java/                                   # aplicação Java (projeto NetBeans)
 ```
 
 ## Como reproduzir a análise
 
-1. Baixe `gases_correta.csv` em https://drive.google.com/drive/folders/1QAKwiAje31HLIupJ3OcoES4_Obi7cd0Y?usp=sharing
-   e `ibge_pop.rds` no repositório do [brpop](https://github.com/rfsaldanha/brpop).
-3. Abra o notebook no Google Colab e envie os dois arquivos para a pasta `/content`.
-4. Execute as células em ordem. A biblioteca `pyreadr` é instalada na própria Parte II (`!pip -q install pyreadr`).
+1. Baixe `gases_correta.csv` na pasta *Dados por município – SEEG 14.0* do Observatório do Clima e `ibge_pop.rds` no repositório do [brpop](https://github.com/rfsaldanha/brpop).
+2. Abra o notebook no Google Colab e envie os dois arquivos para a pasta `/content`.
+3. Execute as células em ordem. A biblioteca `pyreadr` é instalada na própria Parte II (`!pip -q install pyreadr`).
 
 Bibliotecas: `pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn` e `pyreadr`.
 
@@ -119,7 +120,6 @@ mysql -u <usuario> -p --default-character-set=utf8mb4 < sql/projeto_ods13_mysql.
 ```
 
 > O script executa `DROP DATABASE IF EXISTS projeto_ods13`, o que apaga um banco existente com esse nome. Ao final do arquivo há consultas de validação comentadas; por exemplo, a média anual de emissão total deve ser 138.967,74 t para Diadema e 352.210,01 t para São Bernardo do Campo.
-
 
 ## Aplicação Java (Data Explorer)
 
@@ -291,7 +291,6 @@ O botão de exportação grava em CSV os resultados que estão na tabela. [Confi
 - As credenciais estão no código-fonte (`BancoDados.java`) e correspondem ao ambiente de desenvolvimento.
 - [Confirmar: tipo de build do projeto NetBeans, versão do JDK e dependências exatas do JFreeChart.]
 
-
 ## Limitações
 
 - A população vem do pacote brpop, que combina censos, a Contagem de 2007 e estimativas anuais. Há mudança de base em anos de Censo (quedas em 2010 e 2022) e valores idênticos em 2022 e 2023, o que afeta o indicador por habitante. Os valores ainda não foram conferidos diretamente nas tabelas do IBGE.
@@ -301,16 +300,13 @@ O botão de exportação grava em CSV os resultados que estão na tabela. [Confi
 
 ## Equipe
 
-| Nome | 
-|---|
-| Bianca Gonçalves Batista |
-| Fernanda Ruiz Silva |
-| Julia Barros Freitas |
-| Kaique Silva Gonçalves |
-| Livia Mariano Teixeira |
-| Sabrina Pereira de Oliveira |
+| Nome | RA | Responsabilidade |
+|---|---|---|
+| [Nome] | [RA] | [ex.: Estatística / ETL] |
+| [Nome] | [RA] | [ex.: Banco de dados] |
+| [Nome] | [RA] | [ex.: Java] |
 
-Informática para Negócios – Fatec SBC Adib Moisés Dib – 4 semestre / 2026
+[Curso] – [Instituição] – [Semestre/ano]
 
 ## Referências
 
@@ -319,3 +315,7 @@ Informática para Negócios – Fatec SBC Adib Moisés Dib – 4 semestre / 2026
 - INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA (IBGE). **Estatísticas sociais: população**. Disponível em: <https://www.ibge.gov.br/estatisticas/sociais/populacao.html>.
 - ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). **Transformando nosso mundo**: a Agenda 2030 para o Desenvolvimento Sustentável. 2015.
 - MORETTIN, Pedro A.; BUSSAB, Wilton O. **Estatística básica**. 9. ed. São Paulo: Saraiva, 2017.
+
+## Licença
+
+[Defina a licença do código, por exemplo MIT. Verifique também os termos de uso dos dados do SEEG e do brpop antes de redistribuir arquivos.]
